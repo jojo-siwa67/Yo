@@ -1,0 +1,583 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{padding:1rem 0;font-family:var(--font-sans);}
+.tabs{display:flex;gap:3px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem;flex-wrap:wrap;}
+.tab{padding:7px 11px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid var(--color-text-primary);}
+.tab:hover:not(.active){color:var(--color-text-primary);background:var(--color-background-secondary);}
+.panel{display:none;}.panel.active{display:block;}
+.sb{border-left:3px solid #1D9E75;padding:0 0 0 1rem;margin-bottom:1.2rem;}
+.sb h3{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:3px;}
+.sb p,.sb ul{font-size:14px;color:var(--color-text-primary);line-height:1.65;}
+.sb ul{padding-left:1.1rem;}
+.sec{font-size:15px;font-weight:500;color:var(--color-text-primary);margin:1.5rem 0 .7rem;padding-bottom:5px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.sec:first-child{margin-top:0;}
+.rbox{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:11px 13px;margin-bottom:8px;}
+.rlbl{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.rde{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px;}
+.ren{font-size:13px;color:var(--color-text-tertiary);}
+.hl{background:#E1F5EE;color:#0F6E56;padding:1px 4px;border-radius:3px;font-weight:500;}
+.hlw{background:#FAEEDA;color:#854F0B;padding:1px 4px;border-radius:3px;font-weight:500;}
+.hlr{background:#FCEBEB;color:#A32D2D;padding:1px 4px;border-radius:3px;font-weight:500;}
+
+.frow{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;align-items:center;}
+.fbtn{padding:4px 10px;font-size:12px;font-weight:500;border:0.5px solid var(--color-border-tertiary);border-radius:20px;background:transparent;cursor:pointer;color:var(--color-text-secondary);}
+.fbtn.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary);}
+
+.vt{width:100%;border-collapse:collapse;font-size:13px;}
+.vt th{text-align:left;padding:5px 7px;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);text-transform:uppercase;letter-spacing:.04em;}
+.vt td{padding:5px 7px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);}
+.vt tr:last-child td{border-bottom:none;}
+.vt tr:hover td{background:var(--color-background-secondary);}
+.vinf{font-weight:500;}.vprät{color:#0F6E56;font-weight:500;}.vppII{color:#3C3489;}.ven{color:var(--color-text-tertiary);}
+.badge{font-size:10px;font-weight:500;padding:1px 6px;border-radius:20px;display:inline-block;}
+.b-stark{background:#FAEEDA;color:#854F0B;}.b-gem{background:#EEEDFE;color:#3C3489;}
+.b-sein{background:#E6F1FB;color:#0C447C;}.b-haben{background:#F1EFE8;color:#444441;}
+
+.vtog{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem;}
+.vvtab{padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;}
+.vvtab.active{color:var(--color-text-primary);border-bottom:2px solid var(--color-text-primary);}
+.vvtab:hover:not(.active){background:var(--color-background-secondary);color:var(--color-text-primary);}
+.vview{display:none;}.vview.active{display:block;}
+
+.fcctrl{display:flex;align-items:center;gap:7px;margin-bottom:1rem;flex-wrap:wrap;}
+.cbtn{padding:5px 12px;font-size:12px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;color:var(--color-text-primary);}
+.cbtn:hover{background:var(--color-background-secondary);}
+.cbtn.active{background:var(--color-text-primary);color:var(--color-background-primary);}
+.ptxt{font-size:12px;color:var(--color-text-secondary);margin-left:auto;}
+.strow{display:flex;gap:8px;margin-bottom:1rem;}
+.schap{flex:1;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:7px 10px;text-align:center;}
+.snum{font-size:17px;font-weight:500;color:var(--color-text-primary);}
+.slbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.schap.sk .snum{color:#0F6E56;}.schap.su .snum{color:#854F0B;}.schap.sa .snum{color:#A32D2D;}
+
+.card-scene{perspective:1200px;width:100%;margin-bottom:1.25rem;}
+.card-3d{width:100%;transform-style:preserve-3d;transition:transform 0.44s cubic-bezier(.4,0,.2,1);cursor:pointer;height:240px;}
+.card-3d.flipped{transform:rotateY(180deg);}
+.card-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#2c2c2a;border:0.5px solid #5f5e5a;border-radius:var(--border-radius-lg);padding:1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.card-back{transform:rotateY(180deg);}
+.chint{font-size:11px;color:#888780;margin-bottom:.5rem;}
+.c-inf{font-size:24px;font-weight:500;color:#f1efeb;margin-bottom:.2rem;}
+.c-en{font-size:13px;color:#b4b2a9;margin-bottom:.4rem;}
+.c-prät{font-size:21px;font-weight:500;color:#a8e6c0;margin-bottom:.15rem;}
+.c-ppII{font-size:16px;font-weight:500;color:#c9b8f0;margin-bottom:.3rem;}
+.c-lbl{font-size:11px;color:#888780;margin-bottom:.1rem;margin-top:.35rem;}
+.aux-pill{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;margin-top:.45rem;}
+.ap-sein{background:#1a3a5c;color:#85b7eb;}.ap-haben{background:#333;color:#b4b2a9;border:0.5px solid #5f5e5a;}
+.bdgrow{display:flex;gap:5px;justify-content:center;margin-top:.4rem;flex-wrap:wrap;}
+
+.nav-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:1.25rem;}
+.nbtn{width:36px;height:36px;border-radius:50%;border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;font-size:15px;color:var(--color-text-primary);display:flex;align-items:center;justify-content:center;}
+.nbtn:hover{background:var(--color-background-secondary);}
+.nbtn:disabled{opacity:0.3;cursor:default;}
+.cctr{font-size:13px;color:var(--color-text-secondary);min-width:50px;text-align:center;}
+.rate-row{display:flex;gap:8px;justify-content:center;margin-bottom:1.25rem;}
+.rbtn{flex:1;max-width:100px;padding:7px 0;font-size:12px;font-weight:500;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:transparent;cursor:pointer;color:var(--color-text-secondary);}
+.rbtn.know{border-color:#0F6E56;color:#0F6E56;}.rbtn.know:hover{background:#E1F5EE;}
+.rbtn.unsure{border-color:#854F0B;color:#854F0B;}.rbtn.unsure:hover{background:#FAEEDA;}
+.rbtn.again{border-color:#A32D2D;color:#A32D2D;}.rbtn.again:hover{background:#FCEBEB;}
+.done-screen{text-align:center;padding:2rem 1rem;}
+.done-title{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:.4rem;}
+.done-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.25rem;line-height:1.6;}
+
+.drill-q{font-size:14px;color:var(--color-text-primary);margin-bottom:.5rem;line-height:1.6;}
+.drill-q em{font-size:12px;color:var(--color-text-secondary);font-style:normal;display:block;margin-top:2px;}
+.dinrow{display:flex;gap:8px;align-items:center;margin-bottom:.6rem;}
+.dinrow input{flex:1;font-size:14px;}
+.dfb{font-size:13px;padding:9px 12px;border-radius:var(--border-radius-md);margin-bottom:.75rem;display:none;}
+.dfb.show{display:block;}
+.dfb.correct{background:#E1F5EE;color:#085041;}.dfb.wrong{background:#FAECE7;color:#712B13;}
+
+.als-q{max-width:540px;}
+.als-row{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 13px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;}
+.als-num{font-size:12px;font-weight:500;color:var(--color-text-tertiary);min-width:20px;padding-top:1px;}
+.als-sent{font-size:14px;color:var(--color-text-primary);line-height:1.6;flex:1;}
+.als-ans{font-size:13px;font-weight:500;color:#0F6E56;display:none;margin-top:4px;}
+.als-ans.show{display:block;}
+.reveal-btn{padding:5px 12px;font-size:12px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;color:var(--color-text-primary);margin-top:.75rem;}
+.reveal-btn:hover{background:var(--color-background-secondary);}
+
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;margin-top:8px;}
+.vc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:9px 11px;}
+.vc-de{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+.vc-en{font-size:12px;color:var(--color-text-secondary);margin-top:2px;}
+
+.qwrap{max-width:560px;}
+.qtop{display:flex;align-items:center;margin-bottom:1rem;}
+.qprog{font-size:13px;color:var(--color-text-secondary);}
+.qsc{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);margin-left:auto;}
+.diff-bar{display:flex;gap:4px;align-items:center;margin-bottom:1rem;}
+.diff-lbl{font-size:11px;color:var(--color-text-secondary);margin-right:4px;}
+.diff-dot{width:10px;height:10px;border-radius:50%;background:var(--color-border-tertiary);}
+.diff-dot.easy{background:#1D9E75;}.diff-dot.med{background:#BA7517;}.diff-dot.hard{background:#A32D2D;}
+.qtext{font-size:14px;color:var(--color-text-primary);margin-bottom:.9rem;line-height:1.6;}
+.qtext em{color:var(--color-text-secondary);font-size:12px;font-style:normal;display:block;margin-top:3px;}
+.qopts{display:flex;flex-direction:column;gap:7px;}
+.qopt{padding:9px 13px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;text-align:left;color:var(--color-text-primary);}
+.qopt:hover:not(:disabled){background:var(--color-background-secondary);}
+.qopt.correct{border-color:#0F6E56;background:#E1F5EE;color:#0F6E56;}
+.qopt.wrong{border-color:#993C1D;background:#FAECE7;color:#993C1D;}
+.qfb{margin-top:10px;font-size:13px;line-height:1.6;padding:9px 13px;border-radius:var(--border-radius-md);display:none;}
+.qfb.show{display:block;}
+.qfb.correct{background:#E1F5EE;color:#085041;}.qfb.wrong{background:#FAECE7;color:#712B13;}
+.qnav{display:flex;gap:10px;margin-top:1rem;}
+.qnav button{padding:7px 16px;font-size:12px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;color:var(--color-text-primary);}
+.qnav button:hover{background:var(--color-background-secondary);}
+.qhint{font-size:11px;color:var(--color-text-tertiary);margin-top:.5rem;}
+</style>
+
+<div class="app">
+<div class="tabs" id="tabBar"></div>
+
+<!-- GRAMMATIK -->
+<div id="p-gram" class="panel active">
+  <div class="sec">Präteritum — Regeln</div>
+  <div class="sb"><h3>Schwache Verben — Endungen</h3>
+    <p>ich <span class="hl">-te</span> &nbsp;·&nbsp; du <span class="hl">-test</span> &nbsp;·&nbsp; er/sie/es <span class="hl">-te</span> &nbsp;·&nbsp; wir <span class="hl">-ten</span> &nbsp;·&nbsp; ihr <span class="hl">-tet</span> &nbsp;·&nbsp; Sie/sie <span class="hl">-ten</span></p>
+    <p style="margin-top:5px;">Kein Stammwechsel! legen → <span class="hl">legte</span> &nbsp;·&nbsp; spielen → <span class="hl">spielten</span> &nbsp;·&nbsp; arbeiten → <span class="hl">arbeiteten</span></p>
+    <p style="margin-top:4px;"><span class="hlr">Tipp:</span> Stämme auf -t/-d brauchen ein Extra-e: arbeit → arbeit<span class="hlr">et</span>e</p>
+  </div>
+  <div class="sb"><h3>Starke Verben — Stammwechsel + Endungen</h3>
+    <p>ich <span class="hl">—</span> &nbsp;·&nbsp; du <span class="hl">-[e]st</span> &nbsp;·&nbsp; er/sie/es <span class="hl">—</span> &nbsp;·&nbsp; wir <span class="hl">-[e]n</span> &nbsp;·&nbsp; ihr <span class="hl">-[e]t</span> &nbsp;·&nbsp; Sie/sie <span class="hl">-[e]n</span></p>
+    <p style="margin-top:4px;"><span class="hlr">Wichtig:</span> 1. und 3. Person Singular = gleich, keine Endung!</p>
+    <p style="margin-top:4px;">sehen → <span class="hl">sah</span> &nbsp;·&nbsp; gehen → <span class="hl">ging</span> &nbsp;·&nbsp; fallen → <span class="hl">fiel</span> &nbsp;·&nbsp; fliegen → <span class="hl">flog</span></p>
+  </div>
+  <div class="sb"><h3>Gemischte Verben — Stammwechsel + schwache Endungen</h3>
+    <p>brennen → <span class="hl">brannte</span> &nbsp;·&nbsp; bringen → <span class="hl">brachte</span> &nbsp;·&nbsp; denken → <span class="hl">dachte</span> &nbsp;·&nbsp; kennen → <span class="hl">kannte</span></p>
+    <p style="margin-top:4px;">wissen → <span class="hl">wusste</span> &nbsp;·&nbsp; müssen → <span class="hl">musste</span> &nbsp;·&nbsp; können → <span class="hl">konnte</span> &nbsp;·&nbsp; wollen → <span class="hl">wollte</span></p>
+  </div>
+  <div class="sec">Plusquamperfekt</div>
+  <div class="sb"><h3>Bildung</h3>
+    <p><span class="hlw">hatten</span> + P.II (haben-Verben) &nbsp;·&nbsp; <span class="hlw">waren</span> + P.II (sein-Verben). Steht meist nach „<span class="hlw">nachdem</span>".</p>
+    <p style="margin-top:5px;font-style:italic;color:var(--color-text-secondary);">Nachdem Bärlach den Hund gesehen <span class="hl">hatte</span>, erschoss Tschanz ihn.</p>
+  </div>
+  <div class="sec">Als / Wenn / Wann / Ob</div>
+  <div class="rbox"><div class="rlbl">Als — einmalig, Vergangenheit</div><div class="rde"><span class="hl">Als</span> ich ein Kind war, spielte ich draußen.</div><div class="ren">One specific past moment — never future, never repeated.</div></div>
+  <div class="rbox"><div class="rlbl">Wenn — if (future) / whenever (wiederholt)</div><div class="rde"><span class="hlw">Wenn</span> du mich wieder fragst, bekommst du eine Ohrfeige.</div><div class="ren">Future condition OR repeated past action.</div></div>
+  <div class="rbox"><div class="rlbl">Wann — Fragewort</div><div class="rde">Weißt du, <span class="hlr">wann</span> Papa zurückkommt?</div><div class="ren">Always in a direct or indirect question.</div></div>
+  <div class="rbox"><div class="rlbl">Ob — whether / yes-or-no</div><div class="rde">Ich weiß nicht, <span class="hl">ob</span> er überhaupt wiederkommt.</div><div class="ren">Implies a yes/no answer. Never use for statements.</div></div>
+  <div class="rbox" style="border-left:3px solid #A32D2D;border-radius:0;"><div class="rlbl">Wortstellung — alle vier!</div><div class="rde">Verb ans <span class="hlr">Ende</span> des Nebensatzes.</div><div class="ren">…als er das Monster <span class="hlr">sah</span>. &nbsp;·&nbsp; …ob er recht hat oder nicht <span class="hlr">ist egal</span>. &nbsp;·&nbsp; …wann sie <span class="hlr">kommt</span>.</div></div>
+</div>
+
+<!-- VERBLISTE + FLASHCARDS -->
+<div id="p-verbs" class="panel">
+  <div class="vtog" id="vtog"></div>
+  <div id="vv-table" class="vview active">
+    <div class="frow" id="tblFilters"></div>
+    <div style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:.6rem;"><span style="color:#0F6E56;font-weight:500;">grün</span> = Präteritum &nbsp;·&nbsp; <span style="color:#3C3489;font-weight:500;">lila</span> = Partizip II &nbsp;·&nbsp; <span class="badge b-sein">sein</span> <span class="badge b-haben">haben</span></div>
+    <div id="tblWrap"></div>
+  </div>
+  <div id="vv-cards" class="vview">
+    <div class="frow" id="cardFilters"></div>
+    <div class="fcctrl">
+      <span style="font-size:11px;color:var(--color-text-tertiary);">Modus:</span>
+      <button class="cbtn active" id="mFront">Infinitiv → Formen</button>
+      <button class="cbtn" id="mBack">Formen → Infinitiv</button>
+      <button class="cbtn" id="shuffleBtn">Mischen</button>
+      <button class="cbtn" id="againBtn" style="display:none;"></button>
+      <span class="ptxt" id="ptxt">1 / 59</span>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-tertiary);text-align:center;margin-bottom:.4rem;">Klicke zum Umdrehen &nbsp;·&nbsp; <span style="color:#a8e6c0;">grün = Präteritum</span> &nbsp;·&nbsp; <span style="color:#c9b8f0;">lila = Partizip II</span></div>
+    <div class="strow">
+      <div class="schap sk"><div class="snum" id="sK">0</div><div class="slbl">Kann ich</div></div>
+      <div class="schap su"><div class="snum" id="sU">0</div><div class="slbl">Unsicher</div></div>
+      <div class="schap sa"><div class="snum" id="sA">0</div><div class="slbl">Nochmal</div></div>
+    </div>
+    <div id="fcMain">
+      <div class="card-scene"><div class="card-3d" id="c3d"><div class="card-face" id="cFront"></div><div class="card-face card-back" id="cBack"></div></div></div>
+      <div class="nav-row">
+        <button class="nbtn" id="pBtn">&#8592;</button>
+        <span class="cctr" id="cctr">1 / 59</span>
+        <button class="nbtn" id="nBtn">&#8594;</button>
+      </div>
+      <div class="rate-row">
+        <button class="rbtn again" id="rAgain">Nochmal</button>
+        <button class="rbtn unsure" id="rUnsure">Unsicher</button>
+        <button class="rbtn know" id="rKnow">Kann ich</button>
+      </div>
+    </div>
+    <div id="fcDone" class="done-screen" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- VERB DRILL -->
+<div id="p-drill" class="panel">
+  <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;" id="drillScore">0 richtig / 0 versucht</div>
+  <div style="max-width:500px;">
+    <div class="drill-q" id="drillQ"></div>
+    <div class="dinrow"><input type="text" id="drillIn" placeholder="Präteritum eingeben…" autocomplete="off" autocorrect="off" spellcheck="false"/><button class="cbtn" id="drillCheck">Prüfen</button></div>
+    <div class="dfb" id="drillFb"></div>
+    <div style="display:flex;gap:8px;"><button class="cbtn" id="drillNext">Nächste →</button><button class="cbtn" id="drillShuffle">Mischen</button></div>
+  </div>
+</div>
+
+<!-- ALS/WENN/WANN/OB ÜBUNG -->
+<div id="p-als" class="panel">
+  <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;">Wählen Sie das richtige Wort. Klicken Sie „Antworten zeigen", wenn Sie fertig sind.</div>
+  <div class="als-q" id="alsQ"></div>
+  <button class="reveal-btn" id="revealBtn">Antworten zeigen</button>
+</div>
+
+<!-- KULTUR -->
+<div id="p-kultur" class="panel">
+  <div class="sec">Hannah Arendt</div>
+  <div class="sb"><h3>Biographie</h3><ul>
+    <li>1906 geboren nahe Hannover; jüdische, säkulare Eltern</li>
+    <li>Mit 14: las Kants <em>Kritik der reinen Vernunft</em></li>
+    <li>Verließ die Schule wegen Konflikten mit einem Lehrer</li>
+    <li>1924: bestand extern das Abitur → Marburg (Heidegger — Affäre!) → Freiburg → Heidelberg</li>
+    <li>Promovierte 1928 in Heidelberg mit erst 22 Jahren</li>
+  </ul></div>
+  <div class="sb"><h3>Wichtige Figuren</h3><ul>
+    <li><strong>Hannah Arendt:</strong> Deutsch-amerikanische politische Philosophin; entwickelte die Theorie der Banalität des Bösen</li>
+    <li><strong>Martin Heidegger:</strong> Bedeutender Philosoph (<em>Sein und Zeit</em>); Arendts Lehrer und Liebhaber; später Verteidiger der Nazis</li>
+    <li><strong>Adolf Eichmann:</strong> NS-Kriegsverbrecher; organisierte den Transport von Juden in Vernichtungslager; sein Prozess in Jerusalem inspirierte Arendts berühmtestes Buch</li>
+    <li><strong>Maria Therese McCarthy:</strong> Amerikanische Autorin und enge Freundin Arendts</li>
+  </ul></div>
+  <div class="sb"><h3>Das Banal-Böse</h3><p>Das Neue am Bösen des Holocausts war laut Arendt: Es hatte keine radikale dämonische Tiefe. Eichmann war kein Monster — er <em>dachte nicht nach</em> (Gedankenlosigkeit). Das Böse „wuchert wie ein Pilz an der Oberfläche." Der Skandal nach Veröffentlichung von <em>Eichmann in Jerusalem</em>: Arendt schien zu sagen, Eichmann sei nicht schuldig — was viele als Entschuldigung missverstanden. Tatsächlich argumentierte sie, dass <em>Gedankenlosigkeit</em> selbst ein Verbrechen ist.</p></div>
+  <div class="sb"><h3>Was bedeutet „das Böse ist banal"?</h3><p>Im Nationalsozialismus kam das Böse nicht von Teufeln oder Monstern, sondern von gewöhnlichen Menschen, die aufgehört hatten zu denken und Befehle ausführten ohne moralisches Urteilen. Banalität = Gewöhnlichkeit, nicht Kleinheit. Das macht es laut Arendt noch gefährlicher.</p></div>
+  <div class="sec">Heidelberg</div>
+  <div class="sb"><h3>Fakten</h3><ul>
+    <li>Älteste Universität Deutschlands — gegründet 1386</li>
+    <li>Liegt im Bundesland Baden-Württemberg, am Neckar</li>
+    <li>Blieb im Zweiten Weltkrieg weitgehend unzerstört (sehr sicher)</li>
+    <li>Bekannt für: Universität/Bildung, Architektur/Schloss, Tourismus</li>
+    <li>Bekannte Personen: Hannah Arendt, Holm-Hadulla, Joseph von Eichendorff</li>
+  </ul></div>
+  <div class="sec">Bildungssystem</div>
+  <div class="sb"><h3>Gymnasium vs. Fachhochschule</h3><p>Gymnasium → Abitur → Universität (akademisch, z.B. Uni Heidelberg). Fachhochschule → praxisorientiertes Studium, technischer/angewandter Fokus. Student = studiert an der Hochschule. Schüler = geht zur Schule, endet mit Abitur.</p></div>
+  <div class="sb"><h3>Schlüsselverben</h3><ul>
+    <li><strong>studieren:</strong> to study at university — <em>Ich studiere Deutsch.</em></li>
+    <li><strong>lernen:</strong> to learn / to study (for a test) — <em>Ich lerne für eine Prüfung.</em></li>
+  </ul></div>
+  <div class="sec">Holm-Hadulla vs. Einstein</div>
+  <div class="sb"><h3>Kernthesen</h3><ul>
+    <li><strong>H-H:</strong> „Arbeit muss Spaß machen" ist ein falscher Wert — Spaß kommt <em>beim Tun</em>. Prokrastination = mangelhafte Strukturen. Lösung: Rituale + kreative Pausen.</li>
+    <li><strong>Einstein:</strong> Zu viel Spezialisierung tötet den Geist. Bildung soll ein „lebendiges Gefühl" für das Erstrebenswerte geben.</li>
+  </ul></div>
+</div>
+
+<!-- DÜRRENMATT -->
+<div id="p-duerr" class="panel">
+  <div class="sec">Kapitel 5–7 — Handlung</div>
+  <div class="sb"><h3>Was finden Bärlach und Tschanz im Wald?</h3><p>Den Tatort — die Leiche von Schmied. Sie untersuchen den Tatort und fahren dann weiter zu Gastmanns Haus.</p></div>
+  <div class="sb"><h3>Was attackiert Bärlach beim Haus?</h3><p>Ein riesiger Hund (Raubtier/Bestie) greift Bärlach an. Bärlach reagiert nicht, steht still — er ist vom Bösen „in seinen Bann gezogen."</p></div>
+  <div class="sb"><h3>Wie wird er gerettet?</h3><p>Tschanz erschießt den Hund. Er rettet Bärlach das Leben — aber Bärlach hatte eine Pistole in der Manteltasche und eine Wunde (vom Hund?) am Arm. Hatte er den Hund als Test für Tschanz benutzt?</p></div>
+  <div class="sb"><h3>Treffen sich Bärlach und Tschanz mit Gastmann?</h3><p>Nein. Von Schwendi (Nationalrat + Obrist + Anwalt) blockiert als Gastmanns Schutzschild jeden Zugang. „Drei Teufel auf einmal im Leib."</p></div>
+  <div class="sb"><h3>Wer ist von Schwendi?</h3><p>Nationalrat (Parlamentsmitglied), Obrist (Militär) und Advokat/Anwalt — Gastmanns Verteidiger. Er steht zwischen Polizei und Gastmann und macht die Untersuchung nahezu unmöglich.</p></div>
+  <div class="sb"><h3>Wie wird der französische Polizist beschrieben?</h3><p>Charnel spricht gebrochenes Deutsch mit französischen Einwürfen. Er wirkt naiv, komisch und provinziell — Dürrenmatt nutzt ihn zur Illustration der Schweizer Sprachgrenzen, mit ironischer Herablassung.</p></div>
+  <div class="sb"><h3>Sind die Figuren Figuren oder Karikaturen?</h3><p>Eine Prüfungsfrage ohne eindeutige Antwort. Dürrenmatt schreibt bewusst mit überzeichneten Typen (von Schwendi = korruptes Establishment; Charnel = komischer Romand). Das kann als Stilmittel des satirischen Kriminalromans verteidigt werden.</p></div>
+  <div class="sb"><h3>Was ist problematisch an der Beziehung zwischen Lutz und von Schwendi?</h3><p>Lutz (Bärlachs Vorgesetzter) scheint von Schwendi zu bevorzugen, was Bärlachs Untersuchung behindert. Die Verbindung zwischen politischer Macht und Polizei ist ein zentrales Problem des Buches.</p></div>
+  <div class="sec">Wortschatz aus dem Buch (Wiederholungsblatt)</div>
+  <div class="vocab-grid" id="vocabGrid"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="p-quiz" class="panel">
+  <div class="qwrap">
+    <div class="qtop"><div class="qprog" id="qprog">Frage 1</div><div class="qsc" id="qsc">0 / 0</div></div>
+    <div class="diff-bar" id="diffBar"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qopts" id="qopts"></div>
+    <div class="qfb" id="qfb"></div>
+    <div class="qnav" id="qnav"></div>
+    <div class="qhint" id="qhint"></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+
+const TABS=[
+  {id:'gram',label:'Grammatik'},
+  {id:'verbs',label:'Verbliste'},
+  {id:'drill',label:'Verb-Drill'},
+  {id:'als',label:'Als/Wenn/Wann/Ob'},
+  {id:'kultur',label:'Kultur'},
+  {id:'duerr',label:'Dürrenmatt'},
+  {id:'quiz',label:'Quiz'},
+];
+const tabBar=document.getElementById('tabBar');
+TABS.forEach(function(t){
+  const b=document.createElement('button');
+  b.className='tab'+(t.id==='gram'?' active':'');
+  b.textContent=t.label;
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+    document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');
+    document.getElementById('p-'+t.id).classList.add('active');
+  });
+  tabBar.appendChild(b);
+});
+
+const VERBS=[
+  {inf:'beißen',prät:'biss',ppII:'gebissen',en:'to bite',type:'stark',aux:'haben'},
+  {inf:'biegen',prät:'bog',ppII:'gebogen',en:'to bend',type:'stark',aux:'haben'},
+  {inf:'binden',prät:'band',ppII:'gebunden',en:'to bind',type:'stark',aux:'haben'},
+  {inf:'bitten',prät:'bat',ppII:'gebeten',en:'to request',type:'stark',aux:'haben'},
+  {inf:'bleiben',prät:'blieb',ppII:'geblieben',en:'to stay',type:'stark',aux:'sein'},
+  {inf:'brechen',prät:'brach',ppII:'gebrochen',en:'to break',type:'stark',aux:'haben'},
+  {inf:'brennen',prät:'brannte',ppII:'gebrannt',en:'to burn',type:'gemischt',aux:'haben'},
+  {inf:'bringen',prät:'brachte',ppII:'gebracht',en:'to bring',type:'gemischt',aux:'haben'},
+  {inf:'denken',prät:'dachte',ppII:'gedacht',en:'to think',type:'gemischt',aux:'haben'},
+  {inf:'essen',prät:'aß',ppII:'gegessen',en:'to eat',type:'stark',aux:'haben'},
+  {inf:'fahren',prät:'fuhr',ppII:'gefahren',en:'to drive',type:'stark',aux:'sein'},
+  {inf:'fallen',prät:'fiel',ppII:'gefallen',en:'to fall',type:'stark',aux:'sein'},
+  {inf:'fangen',prät:'fing',ppII:'gefangen',en:'to catch',type:'stark',aux:'haben'},
+  {inf:'finden',prät:'fand',ppII:'gefunden',en:'to find',type:'stark',aux:'haben'},
+  {inf:'fliegen',prät:'flog',ppII:'geflogen',en:'to fly',type:'stark',aux:'sein'},
+  {inf:'frieren',prät:'fror',ppII:'gefroren',en:'to freeze',type:'stark',aux:'haben'},
+  {inf:'geben',prät:'gab',ppII:'gegeben',en:'to give',type:'stark',aux:'haben'},
+  {inf:'gehen',prät:'ging',ppII:'gegangen',en:'to go',type:'stark',aux:'sein'},
+  {inf:'heißen',prät:'hieß',ppII:'geheißen',en:'to be called',type:'stark',aux:'haben'},
+  {inf:'klingen',prät:'klang',ppII:'geklungen',en:'to sound',type:'stark',aux:'haben'},
+  {inf:'kommen',prät:'kam',ppII:'gekommen',en:'to come',type:'stark',aux:'sein'},
+  {inf:'laufen',prät:'lief',ppII:'gelaufen',en:'to run',type:'stark',aux:'sein'},
+  {inf:'leiden',prät:'litt',ppII:'gelitten',en:'to suffer',type:'stark',aux:'haben'},
+  {inf:'liegen',prät:'lag',ppII:'gelegen',en:'to lie',type:'stark',aux:'haben'},
+  {inf:'lügen',prät:'log',ppII:'gelogen',en:'to lie (tell lies)',type:'stark',aux:'haben'},
+  {inf:'nehmen',prät:'nahm',ppII:'genommen',en:'to take',type:'stark',aux:'haben'},
+  {inf:'rufen',prät:'rief',ppII:'gerufen',en:'to call',type:'stark',aux:'haben'},
+  {inf:'schaffen',prät:'schuf',ppII:'geschaffen',en:'to create',type:'stark',aux:'haben'},
+  {inf:'schlafen',prät:'schlief',ppII:'geschlafen',en:'to sleep',type:'stark',aux:'haben'},
+  {inf:'schlagen',prät:'schlug',ppII:'geschlagen',en:'to hit',type:'stark',aux:'haben'},
+  {inf:'schließen',prät:'schloss',ppII:'geschlossen',en:'to close',type:'stark',aux:'haben'},
+  {inf:'schneiden',prät:'schnitt',ppII:'geschnitten',en:'to cut',type:'stark',aux:'haben'},
+  {inf:'schreiben',prät:'schrieb',ppII:'geschrieben',en:'to write',type:'stark',aux:'haben'},
+  {inf:'schreiten',prät:'schritt',ppII:'geschritten',en:'to stride',type:'stark',aux:'sein'},
+  {inf:'schweigen',prät:'schwieg',ppII:'geschwiegen',en:'to be silent',type:'stark',aux:'haben'},
+  {inf:'schwimmen',prät:'schwamm',ppII:'geschwommen',en:'to swim',type:'stark',aux:'sein'},
+  {inf:'sehen',prät:'sah',ppII:'gesehen',en:'to see',type:'stark',aux:'haben'},
+  {inf:'sitzen',prät:'saß',ppII:'gesessen',en:'to sit',type:'stark',aux:'haben'},
+  {inf:'sprechen',prät:'sprach',ppII:'gesprochen',en:'to speak',type:'stark',aux:'haben'},
+  {inf:'stehlen',prät:'stahl',ppII:'gestohlen',en:'to steal',type:'stark',aux:'haben'},
+  {inf:'sterben',prät:'starb',ppII:'gestorben',en:'to die',type:'stark',aux:'sein'},
+  {inf:'tragen',prät:'trug',ppII:'getragen',en:'to carry/wear',type:'stark',aux:'haben'},
+  {inf:'treffen',prät:'traf',ppII:'getroffen',en:'to meet',type:'stark',aux:'haben'},
+  {inf:'trinken',prät:'trank',ppII:'getrunken',en:'to drink',type:'stark',aux:'haben'},
+  {inf:'tun',prät:'tat',ppII:'getan',en:'to do',type:'stark',aux:'haben'},
+  {inf:'wachsen',prät:'wuchs',ppII:'gewachsen',en:'to grow',type:'stark',aux:'sein'},
+  {inf:'werden',prät:'wurde',ppII:'geworden',en:'to become',type:'stark',aux:'sein'},
+  {inf:'werfen',prät:'warf',ppII:'geworfen',en:'to throw',type:'stark',aux:'haben'},
+  {inf:'ziehen',prät:'zog',ppII:'gezogen',en:'to pull/move',type:'stark',aux:'haben'},
+  {inf:'müssen',prät:'musste',ppII:'gemusst',en:'must/have to',type:'gemischt',aux:'haben'},
+  {inf:'wollen',prät:'wollte',ppII:'gewollt',en:'to want',type:'gemischt',aux:'haben'},
+  {inf:'können',prät:'konnte',ppII:'gekonnt',en:'can/be able',type:'gemischt',aux:'haben'},
+  {inf:'dürfen',prät:'durfte',ppII:'gedurft',en:'may/be allowed',type:'gemischt',aux:'haben'},
+  {inf:'sollen',prät:'sollte',ppII:'gesollt',en:'should/supposed to',type:'gemischt',aux:'haben'},
+  {inf:'mögen',prät:'mochte',ppII:'gemocht',en:'to like',type:'gemischt',aux:'haben'},
+  {inf:'haben',prät:'hatte',ppII:'gehabt',en:'to have',type:'gemischt',aux:'haben'},
+  {inf:'kennen',prät:'kannte',ppII:'gekannt',en:'to know (person)',type:'gemischt',aux:'haben'},
+  {inf:'sein',prät:'war',ppII:'gewesen',en:'to be',type:'gemischt',aux:'sein'},
+  {inf:'wissen',prät:'wusste',ppII:'gewusst',en:'to know (fact)',type:'gemischt',aux:'haben'},
+];
+
+const vtog=document.getElementById('vtog');
+['Tabelle','Karteikarten'].forEach(function(lbl,i){
+  const b=document.createElement('button');b.className='vvtab'+(i===0?' active':'');b.textContent=lbl;
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.vvtab').forEach(function(x){x.classList.remove('active');});
+    document.querySelectorAll('.vview').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');document.getElementById(i===0?'vv-table':'vv-cards').classList.add('active');
+  });vtog.appendChild(b);
+});
+
+function vFilter(f){if(f==='all')return VERBS;if(f==='sein'||f==='haben')return VERBS.filter(function(v){return v.aux===f;});return VERBS.filter(function(v){return v.type===f;});}
+function makeFilterRow(cid,cb){
+  const row=document.getElementById(cid);
+  [{f:'all',l:'Alle'},{f:'stark',l:'Stark'},{f:'gemischt',l:'Gemischt'},{f:'sein',l:'sein-Verben'},{f:'haben',l:'haben-Verben'}].forEach(function(item){
+    const b=document.createElement('button');b.className='fbtn'+(item.f==='all'?' active':'');b.textContent=item.l;
+    b.addEventListener('click',function(){row.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('active');});b.classList.add('active');cb(item.f);});
+    row.appendChild(b);
+  });
+}
+let tblF='all';
+makeFilterRow('tblFilters',function(f){tblF=f;renderTable();});
+function renderTable(){
+  const data=vFilter(tblF);
+  let h='<table class="vt"><thead><tr><th>Infinitiv</th><th>Präteritum</th><th>Partizip II</th><th>Bedeutung</th><th>Typ</th><th>Hilfsverb</th></tr></thead><tbody>';
+  data.forEach(function(v){
+    const tb=v.type==='stark'?'<span class="badge b-stark">stark</span>':'<span class="badge b-gem">gemischt</span>';
+    const ab=v.aux==='sein'?'<span class="badge b-sein">sein</span>':'<span class="badge b-haben">haben</span>';
+    h+='<tr><td class="vinf">'+v.inf+'</td><td class="vprät">'+v.prät+'</td><td class="vppII">'+v.ppII+'</td><td class="ven">'+v.en+'</td><td>'+tb+'</td><td>'+ab+'</td></tr>';
+  });h+='</tbody></table>';document.getElementById('tblWrap').innerHTML=h;
+}
+renderTable();
+
+let cardF='all',fcMode='front',deck=[...VERBS],cidx=0,flipped=false,rat={know:0,unsure:0,again:0},crat={};
+makeFilterRow('cardFilters',function(f){cardF=f;deck=[...vFilter(f)];cidx=0;flipped=false;crat={};rat={know:0,unsure:0,again:0};updS();hideFcDone();renderC();});
+document.getElementById('mFront').addEventListener('click',function(){fcMode='front';document.getElementById('mFront').className='cbtn active';document.getElementById('mBack').className='cbtn';flipped=false;document.getElementById('c3d').classList.remove('flipped');renderC();});
+document.getElementById('mBack').addEventListener('click',function(){fcMode='back';document.getElementById('mBack').className='cbtn active';document.getElementById('mFront').className='cbtn';flipped=false;document.getElementById('c3d').classList.remove('flipped');renderC();});
+document.getElementById('shuffleBtn').addEventListener('click',function(){deck.sort(function(){return Math.random()-.5;});cidx=0;flipped=false;crat={};rat={know:0,unsure:0,again:0};updS();hideFcDone();renderC();});
+document.getElementById('againBtn').addEventListener('click',filterAgain);
+document.getElementById('c3d').addEventListener('click',function(){flipped=!flipped;document.getElementById('c3d').classList.toggle('flipped',flipped);});
+document.getElementById('pBtn').addEventListener('click',function(){goC(-1);});
+document.getElementById('nBtn').addEventListener('click',function(){goC(1);});
+document.getElementById('rAgain').addEventListener('click',function(){rateC('again');});
+document.getElementById('rUnsure').addEventListener('click',function(){rateC('unsure');});
+document.getElementById('rKnow').addEventListener('click',function(){rateC('know');});
+function auxPill(v){return v.aux==='sein'?'<span class="aux-pill ap-sein">Perfekt: ist '+v.ppII+'</span>':'<span class="aux-pill ap-haben">Perfekt: hat '+v.ppII+'</span>';}
+function renderC(){
+  if(cidx>=deck.length){showFcDone();return;}
+  const v=deck[cidx];
+  const tb=v.type==='stark'?'<span class="badge b-stark">stark</span>':'<span class="badge b-gem">gemischt</span>';
+  const ab=v.aux==='sein'?'<span class="badge b-sein">sein</span>':'<span class="badge b-haben">haben</span>';
+  let fh,bh;
+  if(fcMode==='front'){
+    fh='<div class="chint">Infinitiv — Vergangenheitsformen?</div><div class="c-inf">'+v.inf+'</div><div class="c-en">'+v.en+'</div><div class="bdgrow">'+tb+ab+'</div>';
+    bh='<div class="chint">Präteritum &amp; Partizip II</div><div class="c-lbl">Präteritum (er/sie/es)</div><div class="c-prät">'+v.prät+'</div><div class="c-lbl">Partizip II</div><div class="c-ppII">'+v.ppII+'</div>'+auxPill(v)+'<div class="bdgrow" style="margin-top:.35rem;">'+tb+'</div>';
+  } else {
+    fh='<div class="chint">Welcher Infinitiv gehört dazu?</div><div class="c-lbl">Präteritum</div><div class="c-prät">'+v.prät+'</div><div class="c-lbl">Partizip II</div><div class="c-ppII">'+v.ppII+'</div><div class="bdgrow">'+tb+ab+'</div>';
+    bh='<div class="chint">Infinitiv &amp; Hilfsverb</div><div class="c-inf">'+v.inf+'</div><div class="c-en">'+v.en+'</div>'+auxPill(v);
+  }
+  document.getElementById('cFront').innerHTML=fh;document.getElementById('cBack').innerHTML=bh;
+  document.getElementById('cctr').textContent=(cidx+1)+' / '+deck.length;document.getElementById('ptxt').textContent=(cidx+1)+' / '+deck.length;
+  document.getElementById('pBtn').disabled=cidx===0;document.getElementById('nBtn').disabled=cidx===deck.length-1;
+  if(!flipped)document.getElementById('c3d').classList.remove('flipped');
+}
+function goC(d){cidx=Math.max(0,Math.min(deck.length-1,cidx+d));flipped=false;document.getElementById('c3d').classList.remove('flipped');renderC();}
+function rateC(r){const p=crat[cidx];if(p)rat[p]=Math.max(0,rat[p]-1);crat[cidx]=r;rat[r]++;updS();if(cidx<deck.length-1){cidx++;flipped=false;document.getElementById('c3d').classList.remove('flipped');renderC();}else showFcDone();}
+function updS(){document.getElementById('sK').textContent=rat.know;document.getElementById('sU').textContent=rat.unsure;document.getElementById('sA').textContent=rat.again;const ab=document.getElementById('againBtn');if(rat.again>0){ab.style.display='';ab.textContent='Nochmal ('+rat.again+')';}else ab.style.display='none';}
+function filterAgain(){deck=deck.filter(function(_,i){return crat[i]==='again'||crat[i]==='unsure';});cidx=0;flipped=false;crat={};rat={know:0,unsure:0,again:0};updS();hideFcDone();renderC();}
+function hideFcDone(){document.getElementById('fcDone').style.display='none';document.getElementById('fcMain').style.display='block';}
+function showFcDone(){
+  document.getElementById('fcMain').style.display='none';const d=document.getElementById('fcDone');d.style.display='block';
+  d.innerHTML='<div class="done-title">Deck abgeschlossen!</div><div class="done-sub">'+deck.length+' Verben · '+rat.know+' gewusst · '+rat.unsure+' unsicher · '+rat.again+' nochmal</div>'+(rat.again+rat.unsure>0?'<button class="cbtn" style="margin:0 auto 10px;display:block;" id="dAgain">Schwache Karten ('+(rat.again+rat.unsure)+')</button>':'')+
+    '<button class="cbtn" style="margin:0 auto;display:block;" id="dShuffle">Von vorne</button>';
+  const da=document.getElementById('dAgain');if(da)da.addEventListener('click',filterAgain);
+  document.getElementById('dShuffle').addEventListener('click',function(){deck=[...vFilter(cardF)];deck.sort(function(){return Math.random()-.5;});cidx=0;flipped=false;crat={};rat={know:0,unsure:0,again:0};updS();hideFcDone();renderC();});
+}
+renderC();
+
+function dForms(v,pi){
+  if(v.type==='gemischt'){const base=v.prät;return[base,base+'st',base,base+'n',base+'t',base+'n'][pi];}
+  const s=v.prät;
+  if(pi===0||pi===2)return s;
+  if(pi===1)return s+(s.endsWith('s')||s.endsWith('ß')||s.endsWith('z')?'est':'st');
+  if(pi===3||pi===5)return s+(s.endsWith('e')?'n':'en');
+  return s+'t';
+}
+const PERSONS=['ich','du','er/sie/es','wir','ihr','Sie'];
+const DRILLS=[];VERBS.forEach(function(v){PERSONS.forEach(function(p,i){DRILLS.push({verb:v.inf,person:p,ans:dForms(v,i),en:v.en,type:v.type});});});
+let dDeck=[...DRILLS];dDeck.sort(function(){return Math.random()-.5;});let di=0,dRight=0,dTotal=0;
+function renderDrill(){if(di>=dDeck.length){di=0;dDeck.sort(function(){return Math.random()-.5;});}const d=dDeck[di];document.getElementById('drillQ').innerHTML='<strong>'+d.person+'</strong> + <strong>'+d.verb+'</strong><em>('+d.en+', '+d.type+')</em><br>Schreiben Sie das Präteritum:';document.getElementById('drillIn').value='';document.getElementById('drillFb').className='dfb';document.getElementById('drillIn').focus();}
+function norm(s){return s.trim().toLowerCase().replace(/ß/g,'ss');}
+function checkDrill(){const d=dDeck[di];const val=document.getElementById('drillIn').value;const fb=document.getElementById('drillFb');dTotal++;const ok=norm(val)===norm(d.ans)||norm(val)===norm(d.ans).replace(/ss/g,'ß');if(ok){dRight++;fb.className='dfb correct show';fb.innerHTML='&#10003; Richtig! <strong>'+d.person+' '+d.ans+'</strong>';}else{fb.className='dfb wrong show';fb.innerHTML='&#10007; Richtig wäre: <strong>'+d.person+' '+d.ans+'</strong>';}document.getElementById('drillScore').textContent=dRight+' richtig / '+dTotal+' versucht';}
+document.getElementById('drillCheck').addEventListener('click',checkDrill);
+document.getElementById('drillIn').addEventListener('keydown',function(e){if(e.key==='Enter')checkDrill();});
+document.getElementById('drillNext').addEventListener('click',function(){di++;renderDrill();});
+document.getElementById('drillShuffle').addEventListener('click',function(){dDeck.sort(function(){return Math.random()-.5;});di=0;dRight=0;dTotal=0;document.getElementById('drillScore').textContent='0 richtig / 0 versucht';renderDrill();});
+renderDrill();
+
+const ALS_QS=[
+  {sent:'Weißt du, _____ Papa heute zurückkommt?',ans:'ob',why:'Ob = yes/no question: Does Papa come back today? Yes or no?'},
+  {sent:'Ich weiß nicht, _____ er überhaupt wiederkommt.',ans:'ob',why:'Ob = whether — implies a yes/no answer hidden in the sentence.'},
+  {sent:'_____ kommt Papa zurück?',ans:'Wann',why:'Wann = question word "when" — direct question at the start of the sentence.'},
+  {sent:'Wie alt warst du, _____ du deinen Vater das letzte Mal sahst?',ans:'als',why:'Als = one specific moment in the past (the last time you saw him).'},
+  {sent:'_____ du mich wieder nach dem Vater fragst, bekommst du eine Ohrfeige.',ans:'Wenn',why:'Wenn = conditional / repeated: every time you ask = whenever.'},
+  {sent:'_____ hast du die Pizza in den Ofen gelegt?',ans:'Wann',why:'Wann = question word — direct question "when did you…?"'},
+  {sent:'_____ ich ein Kind war, war ich nett.',ans:'Als',why:'Als = one specific period in the past (childhood = one phase, not repeated).'},
+  {sent:'_____ er kein Kindergeld zahlt, geht er ins Gefängnis.',ans:'Wenn',why:'Wenn = conditional (if he doesn\'t pay → consequence).'},
+  {sent:'_____ er recht hat oder nicht ist egal.',ans:'Ob',why:'Ob = whether or not — the whole clause "whether he is right or not" is the subject.'},
+  {sent:'Früher, _____ die Welt jung war, waren wir zufrieden.',ans:'als',why:'Als = one period in the past (when the world was young = a specific era, not repeated).'},
+  {sent:'Nun ärgere ich mich, _____ ich zwei Extratage warten muss.',ans:'dass',why:'Dass = "that" — not a question, just a subordinating clause stating a fact.'},
+  {sent:'_____ das gut ist oder nicht, weiß ich nicht.',ans:'Ob',why:'Ob = whether that is good or not — yes/no embedded question.'},
+  {sent:'Wir lernen morgen, _____ die Welt endet.',ans:'wenn',why:'Wenn = conditional/temporal: if/when the world ends (future possibility).'},
+];
+const alsQ=document.getElementById('alsQ');
+ALS_QS.forEach(function(q,i){
+  const div=document.createElement('div');div.className='als-row';
+  div.innerHTML='<div class="als-num">'+(i+1)+'.</div><div class="als-sent">'+q.sent+'<div class="als-ans" id="aa'+i+'">&#10003; <strong>'+q.ans+'</strong> — '+q.why+'</div></div>';
+  alsQ.appendChild(div);
+});
+document.getElementById('revealBtn').addEventListener('click',function(){
+  ALS_QS.forEach(function(_,i){document.getElementById('aa'+i).classList.add('show');});
+  document.getElementById('revealBtn').textContent='Antworten verbergen';
+  document.getElementById('revealBtn').addEventListener('click',function tog(){
+    const shown=document.getElementById('aa0').classList.contains('show');
+    ALS_QS.forEach(function(_,i){document.getElementById('aa'+i).classList.toggle('show',!shown);});
+    document.getElementById('revealBtn').textContent=shown?'Antworten zeigen':'Antworten verbergen';
+  },{once:true});
+});
+
+const VOCAB_WORDS=[
+  {de:'das Dunkel',en:'darkness (no plural)'},
+  {de:'das Kauderwelsch',en:'gibberish / jumbled speech'},
+  {de:'das Raubtier (-e)',en:'predator / beast of prey'},
+  {de:'das Stimmengewirr (-e)',en:'babble of voices'},
+  {de:'das Ungeheuer (-e)',en:'monster'},
+  {de:'der Anzug (-¨e)',en:'suit (clothing)'},
+  {de:'der Aufenthalt (-e)',en:'stay / residence'},
+  {de:'der Feldweg (-e)',en:'field path'},
+  {de:'der Frack (-¨e)',en:'tailcoat / tuxedo jacket'},
+  {de:'der Gendarm (-en)',en:'gendarme / rural police officer'},
+  {de:'der Prozess (-e)',en:'trial / process'},
+  {de:'der Soldat (-en)',en:'soldier'},
+  {de:'die Abendgesellschaft (-en)',en:'evening party / soirée'},
+  {de:'die Ahnung (-en)',en:'idea / inkling (keine Ahnung = no idea)'},
+  {de:'die Bestie (-n)',en:'beast / brute'},
+  {de:'die Ermordung (-en)',en:'murder / assassination'},
+  {de:'die Gleichgültigkeit (-en)',en:'indifference'},
+  {de:'die Mordlust (-¨e)',en:'bloodlust / desire to kill'},
+  {de:'die Wut (-¨er)',en:'rage / fury'},
+  {de:'angreifen',en:'to attack'},
+  {de:'aufregen',en:'to agitate / to upset'},
+  {de:'entführen',en:'to kidnap / to abduct'},
+  {de:'entfesseln',en:'to unleash'},
+  {de:'flüchten',en:'to flee / to escape'},
+  {de:'folgen',en:'to follow'},
+  {de:'geschehen',en:'to happen'},
+  {de:'herausfinden',en:'to find out'},
+  {de:'hinausbeugen',en:'to lean out'},
+  {de:'sich nähern',en:'to approach'},
+  {de:'schweigen',en:'to be silent'},
+  {de:'verurteilen',en:'to condemn / to convict'},
+  {de:'verbinden',en:'to connect / to bandage'},
+  {de:'endgültig',en:'final / definitive'},
+  {de:'langjährig',en:'long-standing / of many years'},
+  {de:'öffentlich',en:'public'},
+  {de:'tatsächlich',en:'actually / indeed'},
+  {de:'wegweisend',en:'groundbreaking / pioneering'},
+  {de:'ins Blaue schießen',en:'to shoot in the dark (idiom)'},
+  {de:'vor Ort',en:'on the spot / on location'},
+];
+const vg=document.getElementById('vocabGrid');
+VOCAB_WORDS.forEach(function(v){
+  const el=document.createElement('div');el.className='vc';
+  el.innerHTML='<div class="vc-de">'+v.de+'</div><div class="vc-en">'+v.en+'</div>';
+  vg.appendChild(el);
+});
+
+const QS=[
+  {id:'q1',diff:1,q:'Was ist das Präteritum von „fallen" (er)?',em:'Starke Verben',opts:['fallte','fällte','fiel','ist gefallen'],c:2,fb:'<em>Fallen</em> ist stark: fallen → <b>fiel</b>. Kein -te. 1. und 3. Person Singular sind identisch.'},
+  {id:'q2',diff:1,q:'Was ist das Präteritum von „können" (ich)?',em:'Gemischte Verben — Modalverb',opts:['kann','konnte','könnte','gekonnt'],c:1,fb:'<em>Können</em> ist gemischt: ich <b>konnte</b>. Stammwechsel (könn→konn) + schwache Endung -te.'},
+  {id:'q3',diff:1,q:'„Weißt du, _____ Papa heute zurückkommt?" — Was kommt in die Lücke?',em:'Als/Wenn/Wann/Ob',opts:['als','wenn','wann','ob'],c:3,fb:'<b>Ob</b> = whether — implies a yes/no answer. „Wann" wäre für eine direkte Frage nach dem Zeitpunkt.'},
+  {id:'q4',diff:1,q:'Wofür ist Heidelberg bekannt? (Nennen Sie zwei Dinge)',em:'Kultur — Heidelberg',opts:['Strände und Bergbau','Universität/Bildung und Architektur/Schloss','Fußball und Industrie','Wein und Autobahn'],c:1,fb:'Heidelberg ist bekannt für seine älteste Universität Deutschlands (1386) und seine Architektur/das Schloss. Es blieb im 2. Weltkrieg fast unzerstört.'},
+  {id:'q5',diff:1,q:'Was bedeutet „das Raubtier"?',em:'Wortschatz — Dürrenmatt',opts:['a pet animal','a predator / beast of prey','a fictional creature','a guard dog'],c:1,fb:'"Das Raubtier" = predator. Raub (robbery/prey) + Tier (animal). In Kap. 6 greift das Raubtier/der Hund Bärlach an.'},
+  {id:'q6',diff:2,q:'Warum hat Bärlach seinen eigenen Revolver nicht benutzt, um den Hund zu töten?',em:'Dürrenmatt — Kap. 6',opts:['Er hatte keinen Revolver dabei','Er wollte Lärm vermeiden','Er trug selten eine Waffe — und vielleicht war es ein Test für Tschanz','Der Hund war zu schnell'],c:2,fb:'Bärlach trägt selten eine Waffe und wird vom Bösen fasziniert — er handelt nicht. Die Frage ist: War es ein bewusster Test für Tschanz? Hatte er einen Revolver in der Tasche, den er nicht benutzte?'},
+  {id:'q7',diff:2,q:'„_____ ich ein Kind war, war ich nett." — Was kommt in die Lücke?',em:'Als/Wenn/Wann/Ob',opts:['Wenn','Wann','Als','Ob'],c:2,fb:'<b>Als</b> = einmalige Periode in der Vergangenheit. Kindheit = eine bestimmte Lebensphase, nicht wiederholt. „Wenn" wäre für wiederholte Ereignisse.'},
+  {id:'q8',diff:2,q:'Was war das Neue an Arendts Konzept des Bösen im Holocaust?',em:'Kultur — Arendt',opts:['Das Böse war immer teuflisch und dämonisch','Das Böse kam von gewöhnlichen Menschen durch Gedankenlosigkeit, nicht von Monstern','Das Böse hatte tiefe ideologische Wurzeln','Das Böse war immer bewusst geplant'],c:1,fb:'Arendts revolutionäre These: Eichmann war kein Monster — er dachte nicht nach. Gedankenlosigkeit selbst ist das Verbrechen. Das Böse ist "banal" = gewöhnlich, nicht spektakulär.'},
+  {id:'q9',diff:2,q:'Was sind die Präteritum-Endungen für schwache Verben bei „wir"?',em:'Grammatik — Endungen',opts:['-te','-ten','-tet','-test'],c:1,fb:'Schwache Verben: ich -te, du -test, er -te, <b>wir -ten</b>, ihr -tet, Sie -ten. Die wir-Form endet immer auf -ten.'},
+  {id:'q10',diff:2,q:'Wer ist von Schwendi, und warum ist er problematisch?',em:'Dürrenmatt — Figuren',opts:['Ein Freund Gastmanns ohne Macht','Nationalrat + Obrist + Anwalt — er schützt Gastmann und blockiert die Polizei','Ein korrupter Polizist, der Bärlach verrät','Gastmanns Butler'],c:1,fb:'Von Schwendi hat drei Machtpositionen: Nationalrat, Obrist, Advokat. Bärlach: "Drei Teufel auf einmal im Leib." Er steht zwischen Justiz und Gastmann und macht die Ermittlung unmöglich.'},
+  {id:'q11',diff:2,q:'Was bedeutet „endgültig"?',em:'Wortschatz — Wiederholungsblatt',opts:['temporary','gradually','final / definitive','publicly'],c:2,fb:'"Endgültig" = final, definitive. End- (end) + gültig (valid). "Das ist endgültig" = That\'s final.'},
+  {id:'q12',diff:3,q:'Welcher Satz benutzt „wenn" korrekt?',em:'Grammatik — Als/Wenn',opts:['Wenn ich ein Kind war, spielte ich draußen.','Wenn der Zug kommt, steigen wir ein.','Wenn sah ich dich zuletzt?','Wenn er recht hat oder nicht, ist egal.'],c:1,fb:'"Wenn" für Zukunft/Bedingung: <b>Wenn der Zug kommt</b> = if/when the train comes. Die anderen Sätze brauchen: "Als" (Kindheit = einmalig), "Wann" (Fragewort), "Ob" (ob er recht hat = yes/no).'},
+  {id:'q13',diff:3,q:'Was war das Skandal rund um Arendts Buch „Eichmann in Jerusalem"?',em:'Kultur — Arendt vertieft',opts:['Sie verteidigte Eichmann als unschuldig','Viele lasen ihr Argument als Entschuldigung für Eichmann; sie meinte, Gedankenlosigkeit selbst sei ein Verbrechen','Sie kritisierte Israel offen','Sie berichtete ungenau über den Prozess'],c:1,fb:'Arendts Argument war missverstanden: Sie sagte nicht, Eichmann sei unschuldig. Sie sagte, das Böse kam nicht von Bösartigkeit sondern von <em>Gedankenlosigkeit</em> — das machte viele wütend, weil es Eichmann "gewöhnlich" erscheinen ließ.'},
+  {id:'q14',diff:3,q:'Wie lautet das Präteritum von „schließen" (du)?',em:'Starke Verben — du-Form',opts:['schließtest','schlosst','schlossest','schliest'],c:2,fb:'<em>Schließen</em> ist stark: Stamm → <b>schloss</b>. Du-Form: schloss + est = <b>du schlossest</b> (Stamm endet auf -s, daher extra -e-).'},
+  {id:'q15',diff:3,q:'Was ist „das Kauderwelsch" — und auf wen bezieht es sich in Dürrenmatt?',em:'Wortschatz + Dürrenmatt',opts:['elegant German','gibberish / jumbled speech — refers to Charnel\'s broken German','the title of a book','a Swiss dialect'],c:1,fb:'"Das Kauderwelsch" = gibberish, mangled language. Im Roman beschreibt es Charnels Mischung aus schlechtem Deutsch und Französisch — Dürrenmatt nutzt es satirisch für die Sprachgrenzen der Schweiz.'},
+  {id:'q16',diff:3,q:'Nachdem Tschanz den Hund erschossen _____, fuhr Bärlach nach Hause. — korrekte Form?',em:'Plusquamperfekt — nachdem',opts:['hatte','war','hat','habe'],c:0,fb:'Nach "nachdem" steht immer <b>Plusquamperfekt</b>. Erschießen nimmt haben (transitiv). Also: <b>erschossen hatte</b>. Nicht "hat" (Perfekt) und nicht "war" (falsche Hilfverb-Wahl).'},
+  {id:'q17',diff:3,q:'„_____ er kein Kindergeld zahlt, geht er ins Gefängnis." — Was kommt rein?',em:'Als/Wenn/Wann/Ob — schwer',opts:['Als','Wann','Wenn','Ob'],c:2,fb:'<b>Wenn</b> = Bedingung (conditional): if he doesn\'t pay → consequence. "Als" geht nicht (keine einmalige Vergangenheit). "Ob" wäre Ja/Nein. "Wann" wäre Fragewort.'},
+];
+
+const mastery={};QS.forEach(function(q){mastery[q.id]={correct:0,attempts:0};});
+let qHist=[],qCorrect=0,qTotal=0,curQ=null,qAnswered=false;
+function pickQ(){const level=qTotal<4?1:qTotal<9?2:3;const recent=qHist.slice(-3).map(function(x){return x.id;});const pool=QS.filter(function(q){return recent.indexOf(q.id)===-1;});function score(q){const m=mastery[q.id];return Math.abs(q.diff-level)*10+m.correct*3-m.attempts+Math.random()*2;}pool.sort(function(a,b){return score(a)-score(b);});return pool[0];}
+function renderDiff(d){const bar=document.getElementById('diffBar');bar.innerHTML='<span class="diff-lbl">Schwierigkeit:</span>';for(let i=1;i<=3;i++){const dot=document.createElement('div');dot.className='diff-dot';if(i<=d)dot.classList.add(d===1?'easy':d===2?'med':'hard');bar.appendChild(dot);}const lbl=document.createElement('span');lbl.style.cssText='font-size:11px;color:var(--color-text-tertiary);margin-left:4px;';lbl.textContent=d===1?'Einfach':d===2?'Mittel':'Schwer';bar.appendChild(lbl);}
+function renderQ(){curQ=pickQ();qAnswered=false;qHist.push(curQ);document.getElementById('qprog').textContent='Frage '+(qTotal+1);document.getElementById('qsc').textContent=qCorrect+' / '+qTotal;renderDiff(curQ.diff);document.getElementById('qtext').innerHTML=curQ.q+'<em>'+curQ.em+'</em>';const oel=document.getElementById('qopts');oel.innerHTML='';curQ.opts.forEach(function(o,i){const b=document.createElement('button');b.className='qopt';b.textContent=o;b.addEventListener('click',function(){if(!qAnswered)ansQ(i);});oel.appendChild(b);});document.getElementById('qfb').className='qfb';document.getElementById('qfb').innerHTML='';document.getElementById('qnav').innerHTML='';document.getElementById('qhint').textContent='';}
+function ansQ(i){if(qAnswered)return;qAnswered=true;const q=curQ;const m=mastery[q.id];m.attempts++;document.querySelectorAll('.qopt').forEach(function(o){o.disabled=true;});const fb=document.getElementById('qfb');qTotal++;if(i===q.c){m.correct++;qCorrect++;document.querySelectorAll('.qopt')[i].classList.add('correct');fb.className='qfb correct show';fb.innerHTML='&#10003; '+q.fb;}else{document.querySelectorAll('.qopt')[i].classList.add('wrong');document.querySelectorAll('.qopt')[q.c].classList.add('correct');fb.className='qfb wrong show';fb.innerHTML='&#10007; '+q.fb;}document.getElementById('qsc').textContent=qCorrect+' / '+qTotal;const hint=document.getElementById('qhint');if(i===q.c&&m.correct>=2)hint.textContent='Gut! Nächste Fragen werden schwieriger.';else if(i!==q.c&&m.attempts-m.correct>=2)hint.textContent='Diese Frage kommt bald wieder.';const nav=document.getElementById('qnav');const nb=document.createElement('button');nb.textContent='Nächste Frage →';nb.addEventListener('click',function(){renderQ();});nav.appendChild(nb);if(qTotal>=16){const rb=document.createElement('button');rb.textContent='Neu starten';rb.addEventListener('click',function(){qCorrect=0;qTotal=0;qHist=[];qAnswered=false;QS.forEach(function(q){mastery[q.id]={correct:0,attempts:0};});document.getElementById('qhint').textContent='';document.getElementById('qsc').textContent='0 / 0';renderQ();});nav.appendChild(rb);}}
+renderQ();
+
+})();
+</script>
